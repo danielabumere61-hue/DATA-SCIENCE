@@ -1,197 +1,590 @@
-<!DOCTYPE html>
+
+!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nigerian Rural Sociology Quiz</title>
-<style>
-  body {
-    font-family: 'Poppins', sans-serif;
-    background: #f0f4f8;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
-  }
-  .quiz-container {
-    background: #fff;
-    padding: 25px 35px;
-    border-radius: 15px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    max-width: 700px;
-    width: 100%;
-    position: relative;
-  }
-  h1 {
-    text-align: center;
-    color: #2c3e50;
-    margin-bottom: 20px;
-  }
-  .question {
-    font-weight: bold;
-    font-size: 1.2em;
-    margin-bottom: 15px;
-  }
-  .options button {
-    display: block;
-    width: 100%;
-    margin: 8px 0;
-    padding: 12px;
-    border: none;
-    border-radius: 10px;
-    background: #3498db;
-    color: #fff;
-    cursor: pointer;
-    font-size: 1em;
-    transition: 0.2s;
-  }
-  .options button:hover {
-    background: #2980b9;
-  }
-  .feedback {
-    margin-top: 12px;
-    font-weight: bold;
-    font-size: 1.1em;
-    display: flex;
-    align-items: center;
-  }
-  .feedback span {
-    margin-left: 10px;
-  }
-  .timer {
-    position: absolute;
-    top: 20px;
-    right: 30px;
-    font-weight: bold;
-    color: #e74c3c;
-  }
-  .loader {
-    width: 50px;
-    height: 50px;
-    border: 5px solid #3498db;
-    border-top: 5px solid #fff;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin: 20px auto;
-    display: none;
-  }
-  @keyframes spin {
-    0% { transform: rotate(0deg);}
-    100% { transform: rotate(360deg);}
-  }
-  .score {
-    text-align: center;
-    font-size: 1.3em;
-    margin-top: 20px;
-    color: #27ae60;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GNS 105/202 Agricultural Science Quiz</title>
+    <style>
+        :root {
+            --primary: #2d6a4f;
+            --secondary: #40916c;
+            --accent: #d8f3dc;
+            --glass: rgba(20, 50, 30, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --correct: #52b788;
+            --wrong: #e63946;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #081c15 0%, #1b4332 50%, #2d6a4f 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Animated Background Particles (Leaves/Nature theme) */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 25s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Container Styles */
+        .container {
+            width: 95%;
+            max-width: 800px;
+            margin: 20px auto;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--accent);
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: 1px solid var(--accent);
+            padding: 12px 24px;
+            color: white;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: block;
+            margin: 20px auto;
+            width: fit-content;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(82, 183, 136, 0.4);
+            background: var(--accent);
+            color: #081c15;
+        }
+
+        .btn.submit {
+            background: linear-gradient(45deg, #e07a5f, #e63946);
+            border: none;
+        }
+
+        /* Timer */
+        #timer-container {
+            position: sticky;
+            top: 0;
+            background: rgba(8, 28, 21, 0.95);
+            width: 100%;
+            padding: 15px;
+            text-align: center;
+            z-index: 100;
+            border-bottom: 2px solid var(--secondary);
+            display: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        #timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--accent);
+        }
+
+        /* Question Styles */
+        .question-card {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .q-text {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options label {
+            display: block;
+            background: rgba(255,255,255,0.05);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .options label:hover {
+            background: rgba(255,255,255,0.15);
+            border-color: var(--accent);
+        }
+
+        input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.3);
+            accent-color: var(--accent);
+        }
+
+        /* Results & Review */
+        .result-box {
+            text-align: center;
+            display: none;
+        }
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 6px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 30px auto;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .review-item {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            border-left: 6px solid transparent;
+        }
+
+        .review-item.correct { border-left-color: var(--correct); }
+        .review-item.wrong { border-left-color: var(--wrong); }
+
+        .review-ans {
+            font-size: 1rem;
+            margin-top: 8px;
+        }
+        .correct-text { color: var(--correct); font-weight: bold; }
+        .wrong-text { color: var(--wrong); text-decoration: line-through; opacity: 0.8; }
+        .explanation {
+            font-size: 0.9rem;
+            color: #b7e4c7;
+            margin-top: 10px;
+            font-style: italic;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 5px;
+        }
+
+        /* Pages */
+        #quiz-page, #review-page { display: none; }
+        
+        /* Flex buttons for result page */
+        .result-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+    </style>
 </head>
 <body>
 
-<div class="quiz-container">
-  <h1>Nigerian Rural Sociology Quiz</h1>
-  <div class="timer" id="timer">20s</div>
-  <div id="quiz">
-      <div class="question" id="question"></div>
-      <div class="options" id="options"></div>
-      <div class="feedback" id="feedback"></div>
-      <div class="loader" id="loader"></div>
-  </div>
-  <div class="score" id="score"></div>
-</div>
+    <div class="bg-animation" id="bg-anim"></div>
 
-<script>
-const questions = [
-    {question: "1. Rural sociology is the study of?", options:["Urban behavior","Human life in rural areas","Industrial management","Traffic systems"], answer:"Human life in rural areas"},
-    {question: "2. Rural communities typically have?", options:["High population density","Low population density","Skyscrapers","Factories"], answer:"Low population density"},
-    {question: "3. Which is a rural social institution?", options:["Family","Stock market","Airport","Highway"], answer:"Family"},
-    {question: "4. Education in rural areas focuses on?", options:["Practical farming skills","Stock trading","Software engineering","Automobile repair"], answer:"Practical farming skills"},
-    {question: "5. Religion in rural areas influences?", options:["Fashion trends","Social norms and cohesion","Urban planning","Internet usage"], answer:"Social norms and cohesion"},
-    {question: "6. Rural economic institutions govern?", options:["Currency exchange","Production, exchange, and consumption","Movie industry","Air travel"], answer:"Production, exchange, and consumption"},
-    {question: "7. Rural development aims to?", options:["Increase urban skyscrapers","Improve rural social and economic conditions","Export oil","Build airports"], answer:"Improve rural social and economic conditions"},
-    {question: "8. The rural-urban continuum illustrates?", options:["A strict rural/urban division","A spectrum between rural and urban areas","Only urban growth","Only rural villages"], answer:"A spectrum between rural and urban areas"},
-    {question: "9. Factors responsible for rural-urban differences include?", options:["Population, economy, infrastructure, education","Weather only","Sports only","Languages only"], answer:"Population, economy, infrastructure, education"},
-    {question: "10. Bureaucratically means?", options:["Informally","With rules and hierarchy","Without rules","By chance"], answer:"With rules and hierarchy"},
-    {question: "11. Rural settlements usually have how many households?", options:["100-200","1000-2000","10-20","5000+"], answer:"100-200"},
-    {question: "12. Modernization affects rural communities by?", options:["Changing social and economic structures","Reducing literacy","Increasing poverty","Destroying farms"], answer:"Changing social and economic structures"},
-    {question: "13. Rural communities are typically isolated because?", options:["Low infrastructure and remote location","They like isolation","They have skyscrapers","They are urban centers"], answer:"Low infrastructure and remote location"},
-    {question: "14. Family institutions in rural areas provide?", options:["Child-rearing and labor distribution","Air traffic control","Urban planning","Stock market management"], answer:"Child-rearing and labor distribution"},
-    {question: "15. Youth involvement in rural agriculture is important because?", options:["Encourages innovation and sustainability","It reduces urban jobs","It increases traffic","It builds skyscrapers"], answer:"Encourages innovation and sustainability"},
-    {question: "16. Social institutions include?", options:["Family, education, religion, economy","Cars, buses, planes","Factories, offices, airports","Television, radio, internet"], answer:"Family, education, religion, economy"},
-    {question: "17. Examples of rural economic activities include?", options:["Farming, trading, cooperatives","Cinema, theatre, fashion","Airline management","Urban banking"], answer:"Farming, trading, cooperatives"},
-    {question: "18. Limited infrastructure in rural areas leads to?", options:["Post-harvest losses and poor market access","Better connectivity","High tech growth","Skyscraper development"], answer:"Post-harvest losses and poor market access"},
-    {question: "19. Religion affects rural life by?", options:["Shaping moral values and dispute resolution","Designing roads","Managing banks","Teaching software"], answer:"Shaping moral values and dispute resolution"},
-    {question: "20. Education impacts rural development by?", options:["Equipping youth with knowledge and farming skills","Only teaching city jobs","Building malls","Managing airports"], answer:"Equipping youth with knowledge and farming skills"}
-];
+    <div id="timer-container">
+        Time Remaining: <span id="timer">15:00</span>
+    </div>
 
-let current = 0;
-let score = 0;
-let timer;
-let timeLeft = 20;
+    <div class="container" id="start-page">
+        <h1>GNS 105/202: Agricultural Science</h1>
+        <div style="text-align: center; margin: 30px 0;">
+            <h3>Quiz Instructions</h3>
+            <p>You have <strong>15 Minutes</strong> to answer the questions.</p>
+            <p><strong>Topics:</strong> Crop Production, Animal Science, Forestry, Agric Economics, and Extension.</p>
+            <p>Total Questions: <strong>30</strong> (Randomized)</p>
+        </div>
+        <button class="btn" onclick="startQuiz()">Start Quiz</button>
+    </div>
 
-function showQuestion(){
-    if(current >= questions.length){
-        document.getElementById("quiz").style.display = "none";
-        document.getElementById("score").innerHTML = `🎉 Quiz Completed! Your Score: ${score} / ${questions.length}`;
-        return;
-    }
-    timeLeft = 20;
-    document.getElementById("timer").textContent = `${timeLeft}s`;
-    clearInterval(timer);
-    timer = setInterval(countdown, 1000);
+    <div class="container" id="quiz-page">
+        <form id="quiz-form">
+            <div id="questions-container">
+                </div>
+            <button type="button" class="btn submit" onclick="submitQuiz()">Submit Answers</button>
+        </form>
+    </div>
 
-    document.getElementById("question").textContent = questions[current].question;
-    const optionsDiv = document.getElementById("options");
-    optionsDiv.innerHTML = "";
-    questions[current].options.forEach(opt => {
-        const btn = document.createElement("button");
-        btn.textContent = opt;
-        btn.onclick = () => checkAnswer(opt);
-        optionsDiv.appendChild(btn);
-    });
-    document.getElementById("feedback").textContent = "";
-    document.getElementById("loader").style.display = "none";
-}
+    <div class="container result-box" id="result-page">
+        <h2>Quiz Completed!</h2>
+        <div class="score-circle" id="score-display">0%</div>
+        <p id="score-text"></p>
+        <div class="result-buttons">
+            <button class="btn" onclick="showReview()">Review Answers</button>
+            <button class="btn" onclick="location.reload()">Restart Quiz</button>
+        </div>
+    </div>
 
-function countdown(){
-    timeLeft--;
-    document.getElementById("timer").textContent = `${timeLeft}s`;
-    if(timeLeft <= 0){
-        clearInterval(timer);
-        showFeedback(false, `⏰ Time's up! Correct answer: ${questions[current].answer}`);
-    }
-}
+    <div class="container" id="review-page">
+        <h2>Answer Review</h2>
+        <div id="review-container"></div>
+        <button class="btn" onclick="backToScore()">Back to Score</button>
+    </div>
 
-function checkAnswer(selected){
-    clearInterval(timer);
-    const isCorrect = selected === questions[current].answer;
-    showFeedback(isCorrect);
-}
+    <script>
+        // Database of Questions extracted from GNS 105/202 PDF
+        const questionBank = [
+            {
+                q: "Biofuels include methane from biomass, ethanol, and what else?",
+                options: ["Crude oil", "Biodiesel", "Natural Gas", "Petrol"],
+                ans: 1, // Biodiesel
+                exp: "Biofuels are renewable energy sources derived from biomass, including ethanol and biodiesel."
+            },
+            {
+                q: "Agronomy is the branch of Agricultural Sciences which deals with the production of:",
+                options: ["Animals", "Insects", "Crop Plants", "Forest Trees"],
+                ans: 2, // Crop Plants
+                exp: "Agronomy specifically focuses on field crop production and soil management."
+            },
+            {
+                q: "Horticulture deals with fruits, vegetables, and:",
+                options: ["Timber", "Ornamental flowers", "Cattle", "Fish"],
+                ans: 1, // Ornamental flowers
+                exp: "Horticulture includes the cultivation of fruits, vegetables, and ornamental plants."
+            },
+            {
+                q: "Which branch of Agriculture deals with soil problems in terms of supporting the growth of crop plants?",
+                options: ["Soil Science", "Agro-forestry", "Animal Science", "Extension"],
+                ans: 0, // Soil Science
+                exp: "Soil Science studies soil as a natural resource and its ability to support plant growth."
+            },
+            {
+                q: "Grass-eating animals are generally known as:",
+                options: ["Carnivores", "Omnivores", "Herbivores", "Insectivores"],
+                ans: 2, // Herbivores
+                exp: "Herbivores are animals that feed exclusively on plant material."
+            },
+            {
+                q: "Ruminants are animals whose stomach is compartmentalized into how many chambers?",
+                options: ["One", "Two", "Three", "Four"],
+                ans: 3, // Four
+                exp: "Ruminants (like cows, sheep, goats) have 4 stomach compartments: Rumen, Reticulum, Omasum, and Abomasum."
+            },
+            {
+                q: "Non-ruminant animals can also be called:",
+                options: ["Polygastric", "Monogastric", "Digastric", "Agastric"],
+                ans: 1, // Monogastric
+                exp: "Monogastric animals (like pigs, humans, poultry) have a simple, single-chambered stomach."
+            },
+            {
+                q: "Animals whose bodies are covered with feathers, skin, and scales belong to which species?",
+                options: ["Mammalian", "Avian", "Amphibian", "Reptilian"],
+                ans: 1, // Avian
+                exp: "Avian species (poultry/birds) are characterized by feathers and scales on their legs."
+            },
+            {
+                q: "A nutrient without which an animal cannot live for weeks or months is:",
+                options: ["Protein", "Water", "Carbohydrate", "Vitamin"],
+                ans: 1, // Water
+                exp: "Water is essential for life; animals die from dehydration much faster than from starvation."
+            },
+            {
+                q: "Which vitamin deficiency causes Beriberi?",
+                options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"],
+                ans: 1, // Vitamin B
+                exp: "Beriberi is caused by a deficiency of Vitamin B1 (Thiamine)."
+            },
+            {
+                q: "Scurvy is a deficiency of which vitamin?",
+                options: ["Vitamin A", "Vitamin C", "Vitamin K", "Vitamin E"],
+                ans: 1, // Vitamin C
+                exp: "Scurvy results from a lack of Vitamin C (Ascorbic acid)."
+            },
+            {
+                q: "A situation of extreme scarcity of food potentially leading to widespread starvation is referred to as:",
+                options: ["Hunger", "Famine", "Malnutrition", "Poverty"],
+                ans: 1, // Famine
+                exp: "Famine is a widespread scarcity of food."
+            },
+            {
+                q: "The Land Use Decree Act was promulgated in which year?",
+                options: ["1960", "1978", "1985", "1999"],
+                ans: 1, // 1978
+                exp: "The Land Use Act (formerly Decree) was enacted in 1978 to nationalize land ownership."
+            },
+            {
+                q: "The NYSC was established in Nigeria in which year?",
+                options: ["1973", "1966", "1985", "1960"],
+                ans: 0, // 1973
+                exp: "The National Youth Service Corps was created in 1973."
+            },
+            {
+                q: "The 'Better Life for Rural Women Programme' was initiated in which year?",
+                options: ["1986", "1987", "1990", "1995"],
+                ans: 1, // 1987
+                exp: "The program was launched in 1987 by Maryam Babangida."
+            },
+            {
+                q: "Forest is used to describe land with a tree canopy cover of more than:",
+                options: ["10%", "30%", "50%", "70%"],
+                ans: 0, // 10%
+                exp: "FAO definition often cites 10% canopy cover as the threshold for forest land."
+            },
+            {
+                q: "One hectare (1 ha) is approximately the size of:",
+                options: ["1,000 sqm", "10,000 sqm", "100 sqm", "5,000 sqm"],
+                ans: 1, // 10,000 sqm
+                exp: "A hectare is a metric unit of area equal to a square with 100m sides (10,000 m²)."
+            },
+            {
+                q: "The machine first used to break open the land or soil for cultivation is:",
+                options: ["Harrow", "Plough", "Ridger", "Planter"],
+                ans: 1, // Plough
+                exp: "Primary tillage is done with a plough to break the soil; harrows are for secondary tillage."
+            },
+            {
+                q: "Growing the same crop type on the same piece of land from year to year is called:",
+                options: ["Mixed cropping", "Mono-cropping", "Inter-cropping", "Crop rotation"],
+                ans: 1, // Mono-cropping
+                exp: "Mono-cropping involves growing a single crop year after year on the same land."
+            },
+            {
+                q: "Planting fast-growing and fast-maturing crops between slow-growing crops is called:",
+                options: ["Mixed farming", "Inter-cropping", "Ley farming", "Mono-culture"],
+                ans: 1, // Inter-cropping
+                exp: "Inter-cropping utilizes the space between rows of main crops."
+            },
+            {
+                q: "Which of the following is NOT an advantage of shifting cultivation?",
+                options: ["Restores soil fertility naturally", "Checks the spread of disease", "Requires little capital", "Destroys forest and wildlife"],
+                ans: 3, // Destroys forest
+                exp: "Destruction of forests and wildlife is a major disadvantage/environmental impact, not an advantage."
+            },
+            {
+                q: "Livestock production before the British Colonial Administration in Nigeria was dominated by:",
+                options: ["Ranching", "Nomadic Pastoralism", "Intensive farming", "Poultry cages"],
+                ans: 1, // Nomadic
+                exp: "Traditional livestock farming was largely nomadic."
+            },
+            {
+                q: "Fish farming is also known as:",
+                options: ["Apiculture", "Aquaculture", "Horticulture", "Sericulture"],
+                ans: 1, // Aquaculture
+                exp: "Aquaculture is the farming of aquatic organisms like fish, crustaceans, etc."
+            },
+            {
+                q: "The integration of both crops and animal production on the same farm is referred to as:",
+                options: ["Pastoral farming", "Mixed farming", "Arable farming", "Ley farming"],
+                ans: 1, // Mixed farming
+                exp: "Mixed farming combines crop cultivation and livestock rearing."
+            },
+            {
+                q: "Tractors are machines designed to carry implements directly coupled to them via:",
+                options: ["Ropes", "Chains", "Three-point Linkage System", "Belts"],
+                ans: 2, // Three-point Linkage
+                exp: "Modern tractors use the three-point linkage system to mount implements."
+            },
+            {
+                q: "Which vitamin is also known as Retinol?",
+                options: ["Vitamin A", "Vitamin B", "Vitamin C", "Vitamin D"],
+                ans: 0, // Vitamin A
+                exp: "Vitamin A is chemically known as Retinol."
+            },
+            {
+                q: "Which of these is a permanent crop?",
+                options: ["Maize", "Rice", "Cocoa", "Cowpea"],
+                ans: 2, // Cocoa
+                exp: "Cocoa is a tree crop (permanent), while the others are annuals."
+            },
+            {
+                q: "The introduction of semen into the reproductive tract of the female by a method other than natural mating is:",
+                options: ["Natural Mating", "Artificial Insemination", "Cloning", "Hand Mating"],
+                ans: 1, // Artificial Insemination
+                exp: "Artificial Insemination (AI) involves mechanically depositing semen into the female."
+            },
+            {
+                q: "Which activity involves the pulverization of soil?",
+                options: ["Ploughing", "Harrowing", "Ridging", "Clearing"],
+                ans: 1, // Harrowing
+                exp: "Harrowing breaks down soil clods (pulverization) after ploughing."
+            },
+            {
+                q: "The West African Institute for Trypanosomiasis Research (WAITR) was established in:",
+                options: ["1947", "1957", "1960", "1970"],
+                ans: 0, // 1947
+                exp: "WAITR was established in 1947 (Source: Historical context of Agric Institutes in W. Africa)."
+            }
+        ];
 
-function showFeedback(isCorrect, msg=null){
-    const feedbackDiv = document.getElementById("feedback");
-    const loader = document.getElementById("loader");
-    loader.style.display = "block";
-    feedbackDiv.textContent = "";
-    setTimeout(() => {
-        loader.style.display = "none";
-        if(msg){
-            feedbackDiv.innerHTML = msg;
-        } else if(isCorrect){
-            feedbackDiv.innerHTML = "✅ Correct!";
-            score++;
-        } else {
-            feedbackDiv.innerHTML = `❌ Wrong! Correct answer: ${questions[current].answer}`;
+        let currentQuestions = [];
+        let timerInterval;
+        let timeRemaining = 15 * 60; // 15 minutes in seconds
+
+        // Initialize animated background
+        function initBackground() {
+            const bg = document.getElementById('bg-anim');
+            for(let i=0; i<20; i++) {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                const size = Math.random() * 20 + 5 + 'px';
+                p.style.width = size;
+                p.style.height = size;
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 20 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                bg.appendChild(p);
+            }
         }
-        current++;
-        setTimeout(showQuestion, 1200);
-    }, 800);
-}
+        initBackground();
 
-showQuestion();
-</script>
+        function startQuiz() {
+            document.getElementById('start-page').style.display = 'none';
+            document.getElementById('quiz-page').style.display = 'block';
+            document.getElementById('timer-container').style.display = 'block';
+            
+            // Shuffle questions and pick all 30
+            currentQuestions = [...questionBank].sort(() => 0.5 - Math.random());
+            
+            renderQuestions();
+            startTimer();
+        }
 
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question-card';
+                
+                let optionsHtml = '';
+                q.options.forEach((opt, oIndex) => {
+                    optionsHtml += `
+                        <label>
+                            <input type="radio" name="q${index}" value="${oIndex}">
+                            ${opt}
+                        </label>
+                    `;
+                });
+
+                qDiv.innerHTML = `
+                    <div class="q-text">${index + 1}. ${q.q}</div>
+                    <div class="options">${optionsHtml}</div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function startTimer() {
+            const display = document.getElementById('timer');
+            timerInterval = setInterval(() => {
+                let minutes = Math.floor(timeRemaining / 60);
+                let seconds = timeRemaining % 60;
+                
+                seconds = seconds < 10 ? '0' + seconds : seconds;
+                display.innerText = `${minutes}:${seconds}`;
+
+                if(timeRemaining <= 300) { // Red warning last 5 mins
+                    display.style.color = '#e63946';
+                }
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    submitQuiz();
+                }
+                timeRemaining--;
+            }, 1000);
+        }
+
+        function submitQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-page').style.display = 'none';
+            document.getElementById('timer-container').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+
+            calculateScore();
+        }
+
+        function calculateScore() {
+            let score = 0;
+            currentQuestions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                q.userAnswer = selected ? parseInt(selected.value) : null;
+                
+                if (q.userAnswer === q.ans) {
+                    score++;
+                }
+            });
+
+            const percentage = Math.round((score / currentQuestions.length) * 100);
+            document.getElementById('score-display').innerText = `${percentage}%`;
+            document.getElementById('score-text').innerText = `You scored ${score} out of ${currentQuestions.length}`;
+            
+            // Color code score
+            const scoreCircle = document.getElementById('score-display');
+            if(percentage >= 70) scoreCircle.style.borderColor = 'var(--correct)';
+            else if(percentage >= 50) scoreCircle.style.borderColor = '#e9c46a';
+            else scoreCircle.style.borderColor = 'var(--wrong)';
+        }
+
+        function showReview() {
+            document.getElementById('result-page').style.display = 'none';
+            document.getElementById('review-page').style.display = 'block';
+            
+            const container = document.getElementById('review-container');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const isCorrect = q.userAnswer === q.ans;
+                const reviewDiv = document.createElement('div');
+                reviewDiv.className = `review-item ${isCorrect ? 'correct' : 'wrong'}`;
+                
+                let userAnsText = q.userAnswer !== null ? q.options[q.userAnswer] : "No Answer";
+                let correctAnsText = q.options[q.ans];
+
+                reviewDiv.innerHTML = `
+                    <div style="font-weight:bold; margin-bottom:5px;">${index+1}. ${q.q}</div>
+                    <div class="review-ans">
+                        Your Answer: <span class="${isCorrect ? 'correct-text' : 'wrong-text'}">${userAnsText}</span>
+                    </div>
+                    ${!isCorrect ? `<div class="review-ans">Correct Answer: <span class="correct-text">${correctAnsText}</span></div>` : ''}
+                    <div class="explanation">Note: ${q.exp}</div>
+                `;
+                container.appendChild(reviewDiv);
+            });
+        }
+
+        function backToScore() {
+            document.getElementById('review-page').style.display = 'none';
+            document.getElementById('result-page').style.display = 'block';
+        }
+    </script>
 </body>
 </html>
